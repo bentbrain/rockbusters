@@ -8,7 +8,8 @@ import {
 import { maxGuesses } from "@/lib/config";
 import { createInitialGuess, processGuess } from "@/lib/guess";
 import type { Guess } from "@/lib/guess";
-import { CalculateGuesses, cn } from "@/lib/utils";
+import { recordGameResult } from "@/lib/statistics";
+import { cn } from "@/lib/utils";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import useLocalStorageState from "use-local-storage-state";
 import AnswerDisplay from "./answer-display";
@@ -129,34 +130,15 @@ function Guesser({
       revealedCharacters: countRevealedCharacters(nextGuess.updatedAnswer),
     });
 
-    if (nextGameOver) {
+    if (isFinalGuess) {
       trackGameCompleted({
         dayId: id,
         guessCount: nextGuess.guessNumber,
         result,
       });
-      setStats((prev) => ({
-        currentStreak: 0,
-        maxStreak: prev.maxStreak,
-        played: prev.played + 1,
-        wins: prev.wins,
-        guesses: CalculateGuesses(nextAnswers, prev.guesses),
-      }));
-    }
-
-    if (nextGuess.isCorrect) {
-      trackGameCompleted({
-        dayId: id,
-        guessCount: nextGuess.guessNumber,
-        result,
-      });
-      setStats((prev) => ({
-        currentStreak: prev.currentStreak + 1,
-        maxStreak: prev.maxStreak + 1,
-        played: prev.played + 1,
-        wins: prev.wins + 1,
-        guesses: CalculateGuesses(nextAnswers, prev.guesses),
-      }));
+      setStats((prev) =>
+        recordGameResult(prev, nextAnswers, nextGuess.isCorrect),
+      );
     }
   };
 
