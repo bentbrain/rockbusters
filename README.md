@@ -29,11 +29,10 @@ Play it at [rockbusters.lol](https://rockbusters.lol).
 ## Local development
 
 You need Node.js 26 and pnpm 12.29 (the version pinned in `package.json`).
-Install dependencies and start the development server:
+Install dependencies:
 
 ```sh
 pnpm install
-pnpm dev
 ```
 
 Create `.env.local` with the required local configuration:
@@ -42,6 +41,12 @@ Create `.env.local` with the required local configuration:
 FETCH_SELF_URL=http://localhost:3000
 NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 NEXT_PUBLIC_POSTHOG_KEY=your_posthog_project_key
+```
+
+Start the development server:
+
+```sh
+pnpm dev
 ```
 
 Open [localhost:3000](http://localhost:3000).
@@ -54,7 +59,7 @@ when a required one is missing.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `FETCH_SELF_URL` | Yes | Absolute site URL, used for metadata, the sitemap and Open Graph links |
-| `NEXT_PUBLIC_POSTHOG_HOST` | Yes | PostHog API host |
+| `NEXT_PUBLIC_POSTHOG_HOST` | Yes | PostHog host for server-side feature flag requests. Browser analytics go through the `/rbx` rewrite in `next.config.mjs` |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Yes | PostHog project key |
 | `ROCKBUSTERS_AUDIO_BASE_URL` | No | Base URL of the audio clip storage. Defaults to the project's public bucket |
 | `ROCKBUSTERS_AUDIO_TOKEN_SECRET` | No | Secret of at least 16 characters for signing clue audio URLs. Defaults to a value derived from `FETCH_SELF_URL` |
