@@ -16,6 +16,6 @@ export default defineConfig({
     environment: "jsdom",
     exclude: ["**/node_modules/**", "tests/e2e/**", "tests/components/**"],
     globals: true,
-    include: ["app/**/*.test.ts", "lib/**/*.test.ts"],
+    include: ["app/**/*.test.ts", "lib/**/*.test.ts", "proxy.test.ts"],
   },
 });
