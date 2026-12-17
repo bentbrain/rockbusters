@@ -1,27 +1,8 @@
-import { expect, test } from "@playwright/experimental-ct-react";
-import { PreviousGuesses } from "@/components/ui/previous-guesses";
+import { expect, test } from "@playwright/test";
 
 test("renders colour-coded previous guesses", async ({ mount }) => {
   const component = await mount(
-    <PreviousGuesses
-      answer="hello world"
-      guesses={[
-        {
-          guessNumber: 1,
-          isCorrect: false,
-          progress: "💔💚💚💚💚",
-          submittedAnswer: "hellowzrld",
-          updatedAnswer: "hello w#rld",
-        },
-        {
-          guessNumber: 2,
-          isCorrect: true,
-          progress: "💔💚💚💚💚",
-          submittedAnswer: "helloworld",
-          updatedAnswer: "hello world",
-        },
-      ]}
-    />,
+    "components/ui/previous-guesses/ColourCodedGuesses",
   );
 
   await expect(component.getByText("Previous guesses")).toBeHidden();
@@ -37,18 +18,7 @@ test("renders colour-coded previous guesses", async ({ mount }) => {
 
 test("hides when there are no submitted guesses", async ({ mount }) => {
   const component = await mount(
-    <PreviousGuesses
-      answer="hello world"
-      guesses={[
-        {
-          guessNumber: 0,
-          isCorrect: false,
-          progress: "💚💚💚💚💚",
-          submittedAnswer: "",
-          updatedAnswer: "h#### w####",
-        },
-      ]}
-    />,
+    "components/ui/previous-guesses/NoSubmittedGuesses",
   );
 
   await expect(component).toBeEmpty();
