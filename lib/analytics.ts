@@ -5,16 +5,11 @@ import type { BeforeSendFn, PostHog, PostHogConfig } from "posthog-js";
 type CaptureProperties = Record<string, boolean | number | string>;
 type GameResult = "lost" | "won";
 
-interface ExceptionFrame {
-  filename?: unknown;
-}
-
-interface ExceptionEntry {
-  stacktrace?: {
-    frames?: ExceptionFrame[];
-  };
-  type?: unknown;
-  value?: unknown;
+interface CapturedException {
+  mechanism?: { handled?: boolean };
+  stacktrace?: { frames?: unknown[] };
+  type?: string;
+  value?: string;
 }
 
 let isAnalyticsEnabled = false;
@@ -23,43 +18,29 @@ function setAnalyticsEnabled(enabled: boolean) {
   isAnalyticsEnabled = enabled;
 }
 
-function isExceptionEntry(value: unknown): value is ExceptionEntry {
-  return typeof value === "object" && value !== null;
+function isExceptionList(value: unknown): value is CapturedException[] {
+  return Array.isArray(value);
 }
 
-function hasStackFrames(exceptionList: ExceptionEntry[]) {
-  return exceptionList.some((exception) =>
-    exception.stacktrace?.frames?.some((frame) => frame.filename),
-  );
-}
-
-function getEventProperty(
-  properties: object | undefined,
-  key: string,
-): unknown {
-  if (!properties) return undefined;
-
-  return (properties as Record<string, unknown>)[key];
-}
-
+// Safari rejects a dropped request with "Load failed" and no stack, so there is
+// nothing to act on. HTTP errors and exceptions with a stack are still sent.
 export const filterBrowserLoadFailureExceptions: BeforeSendFn = (event) => {
-  if (event?.event !== "$exception") return event;
+  if (event.event !== "$exception") return event;
 
-  const properties = event.properties;
-  const exceptionList = getEventProperty(properties, "$exception_list");
+  const browser: unknown = event.properties.$browser;
+  if (browser !== "Safari" && browser !== "Mobile Safari") return event;
 
-  if (!Array.isArray(exceptionList)) return event;
+  const exceptions: unknown = event.properties.$exception_list;
+  if (!isExceptionList(exceptions)) return event;
 
-  const normalizedExceptionList = exceptionList.filter(isExceptionEntry);
-  const isStacklessSafariLoadFailure =
-    getEventProperty(properties, "$browser") === "Safari" &&
-    normalizedExceptionList.some(
-      (exception) =>
-        exception.type === "TypeError" && exception.value === "Load failed",
-    ) &&
-    !hasStackFrames(normalizedExceptionList);
+  const isStacklessLoadFailure =
+    exceptions.length === 1 &&
+    exceptions[0].type === "TypeError" &&
+    exceptions[0].value === "Load failed" &&
+    exceptions[0].mechanism?.handled === false &&
+    !exceptions[0].stacktrace?.frames?.length;
 
-  return isStacklessSafariLoadFailure ? null : event;
+  return isStacklessLoadFailure ? null : event;
 };
 
 export function initializeAnalytics(
