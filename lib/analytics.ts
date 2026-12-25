@@ -1,15 +1,47 @@
 "use client";
 
-import type { PostHog, PostHogConfig } from "posthog-js";
+import type { BeforeSendFn, PostHog, PostHogConfig } from "posthog-js";
 
 type CaptureProperties = Record<string, boolean | number | string>;
 type GameResult = "lost" | "won";
+
+interface CapturedException {
+  mechanism?: { handled?: boolean };
+  stacktrace?: { frames?: unknown[] };
+  type?: string;
+  value?: string;
+}
 
 let isAnalyticsEnabled = false;
 let posthogClientPromise: Promise<PostHog> | null = null;
 function setAnalyticsEnabled(enabled: boolean) {
   isAnalyticsEnabled = enabled;
 }
+
+function isExceptionList(value: unknown): value is CapturedException[] {
+  return Array.isArray(value);
+}
+
+// Safari rejects a dropped request with "Load failed" and no stack, so there is
+// nothing to act on. HTTP errors and exceptions with a stack are still sent.
+export const filterBrowserLoadFailureExceptions: BeforeSendFn = (event) => {
+  if (event.event !== "$exception") return event;
+
+  const browser: unknown = event.properties.$browser;
+  if (browser !== "Safari" && browser !== "Mobile Safari") return event;
+
+  const exceptions: unknown = event.properties.$exception_list;
+  if (!isExceptionList(exceptions)) return event;
+
+  const isStacklessLoadFailure =
+    exceptions.length === 1 &&
+    exceptions[0].type === "TypeError" &&
+    exceptions[0].value === "Load failed" &&
+    exceptions[0].mechanism?.handled === false &&
+    !exceptions[0].stacktrace?.frames?.length;
+
+  return isStacklessLoadFailure ? null : event;
+};
 
 export function initializeAnalytics(
   apiKey: string,
