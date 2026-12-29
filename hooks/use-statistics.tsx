@@ -6,6 +6,10 @@ export interface Stats {
   currentStreak: number;
   maxStreak: number;
   guesses: Record<string, number>;
+  // Stats saved by earlier versions don't have the fields below.
+  lastCompletedDay?: number;
+  statsVersion?: number;
+  legacyMaxStreak?: number;
 }
 
 // TODO: update statistics to use maxGuesses config

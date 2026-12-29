@@ -8,7 +8,7 @@ import {
 import { maxGuesses } from "@/lib/config";
 import { createInitialGuess, processGuess } from "@/lib/guess";
 import type { Guess } from "@/lib/guess";
-import { recordGameResult } from "@/lib/statistics";
+import { recordGameResult, repairStats } from "@/lib/statistics";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import useLocalStorageState from "use-local-storage-state";
@@ -84,7 +84,7 @@ function Guesser({
       defaultValue: 0,
     },
   );
-  const [, setStats] = useStatistics();
+  const [stats, setStats] = useStatistics();
   const hasHydrated = useSyncExternalStore(
     subscribeToHydration,
     getHydratedSnapshot,
@@ -137,7 +137,7 @@ function Guesser({
         result,
       });
       setStats((prev) =>
-        recordGameResult(prev, nextAnswers, nextGuess.isCorrect),
+        recordGameResult(prev, nextAnswers, nextGuess.isCorrect, id),
       );
     }
   };
@@ -166,6 +166,12 @@ function Guesser({
       return id;
     });
   }, [id, currentGame, hasHydrated, removeAnswers, setCurrentGame]);
+
+  useEffect(() => {
+    if (!hasHydrated) return;
+    if (stats.statsVersion !== undefined) return;
+    setStats((prev) => repairStats(prev, id));
+  }, [hasHydrated, id, setStats, stats.statsVersion]);
 
   return (
     <div className="grid  gap-4">
@@ -248,7 +254,7 @@ function Guesser({
             {gameWon && <p>Right, well done then 🍻</p>}
             {gameOver && <p>You&apos;re an idiot. Play a record.</p>}
             <div className="flex items-center justify-center gap-3">
-              <StatisticDisplay displayType="text" />
+              <StatisticDisplay dayId={id} displayType="text" />
               <CopyButton
                 guessCount={latestGuess?.guessNumber ?? 0}
                 id={id}
