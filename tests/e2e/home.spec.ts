@@ -50,11 +50,11 @@ test("repairs streaks saved by earlier versions", async ({ page }) => {
     localStorage.setItem(
       "rockbusters_stats",
       JSON.stringify({
-        played: 100,
-        wins: 70,
+        played: 10000,
+        wins: 7000,
         currentStreak: 2,
-        maxStreak: 70,
-        guesses: { "0": 30, "1": 12, "2": 18, "3": 20, "4": 12, "5": 8 },
+        maxStreak: 7000,
+        guesses: { "0": 3000, "1": 1200, "2": 1800, "3": 2000, "4": 1200, "5": 800 },
       }),
     ),
   );
@@ -63,7 +63,7 @@ test("repairs streaks saved by earlier versions", async ({ page }) => {
   const savedStats = () =>
     page.evaluate(() => localStorage.getItem("rockbusters_stats"));
   await expect.poll(savedStats).toContain('"maxStreak":3');
-  await expect.poll(savedStats).toContain('"legacyMaxStreak":70');
+  await expect.poll(savedStats).toContain('"legacyMaxStreak":7000');
 
   const repaired = await savedStats();
   await page.reload();
