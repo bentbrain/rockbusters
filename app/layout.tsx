@@ -85,7 +85,7 @@ export default function RootLayout({
   const shouldLoadVercelAnalytics = env.VERCEL_ENV === "production";
   const currentTime = new Date().toUTCString();
   const initialTimeLeft = getTimeLeft(currentTime);
-  const { hint } = getCurrentItem();
+  const { hint, dayID } = getCurrentItem();
   return (
     <html lang="en" suppressHydrationWarning>
       <CSPostHogProvider enabled={shouldLoadPostHog}>
@@ -111,7 +111,7 @@ export default function RootLayout({
                 </div>
                 <div className="col-start-2 md:col-start-3 flex shrink-0 items-center justify-end gap-2">
                   <InformationDisplay />
-                  <StatisticDisplay displayType="icon" />
+                  <StatisticDisplay dayId={dayID} displayType="icon" />
                   <ModeToggle className="" />
                 </div>
               </header>

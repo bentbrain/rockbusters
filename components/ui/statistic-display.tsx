@@ -20,6 +20,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import type { Stats } from "@/hooks/use-statistics";
 import { useStatistics } from "@/hooks/use-statistics";
 import { trackPanelOpened } from "@/lib/analytics";
+import { getCurrentStreak } from "@/lib/statistics";
 import { CalculatePercentage, TransformOldStats, cn } from "@/lib/utils";
 import { BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -27,8 +28,10 @@ import { Progress } from "./progress";
 import { Separator } from "./separator";
 
 export function StatisticDisplay({
+  dayId,
   displayType,
 }: {
+  dayId: number;
   displayType: "icon" | "text";
 }) {
   const [open, setOpen] = React.useState(false);
@@ -62,7 +65,11 @@ export function StatisticDisplay({
           <DialogHeader>
             <DialogTitle>Statistics</DialogTitle>
           </DialogHeader>
-          <InformationContent stats={stats} className="grid gap-4" />
+          <InformationContent
+            dayId={dayId}
+            stats={stats}
+            className="grid gap-4"
+          />
         </DialogContent>
       </Dialog>
     );
@@ -88,7 +95,11 @@ export function StatisticDisplay({
         <DrawerHeader className="text-left">
           <DrawerTitle>Statistics</DrawerTitle>
         </DrawerHeader>
-        <InformationContent stats={stats} className="p-4 pt-2 grid gap-4" />
+        <InformationContent
+          dayId={dayId}
+          stats={stats}
+          className="p-4 pt-2 grid gap-4"
+        />
       </DrawerContent>
     </Drawer>
   );
@@ -144,9 +155,11 @@ function OrderOldStats(guesses: Stats["guesses"]) {
 // TODO: update statistics to use maxGuesses config
 function InformationContent({
   className,
+  dayId,
   stats,
 }: Readonly<{
   className: string;
+  dayId: number;
   stats: Stats;
 }>) {
   const totalWins = stats.played - stats.guesses[0];
@@ -158,7 +171,10 @@ function InformationContent({
       <div className="grid grid-cols-4 gap-2 items-start pb-2 pt-3">
         <InfoChip label="Played" value={stats.played} />
         <InfoChip label="Win %" value={parseFloat(winPercentage.toFixed(1))} />
-        <InfoChip label="Current streak" value={stats.currentStreak} />
+        <InfoChip
+          label="Current streak"
+          value={getCurrentStreak(stats, dayId)}
+        />
         <InfoChip label="Max streak" value={stats.maxStreak} />
       </div>
       <Separator />

@@ -107,7 +107,8 @@ The puzzle is selected from the question bank in `lib/questions.ts` using the
 number of days since the launch date in `lib/config.ts`. This keeps the daily
 answer deterministic without a database. A Vercel cron job (`vercel.json`)
 calls `/api/cron` at 00:00 UTC each day to revalidate the home page. Guesses,
-statistics and display preferences are stored in the browser.
+statistics and display preferences are stored in the browser. The current streak
+counts wins on consecutive days, so a missed day resets it.
 
 The previous guesses list is controlled by the `previous-guesses` PostHog
 feature flag.
