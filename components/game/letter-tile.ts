@@ -12,8 +12,9 @@ export const letterTileVariants = cva(
       state: {
         known: "bg-known text-known-foreground",
         missed: "bg-foreground text-background",
-        open: "bg-tile text-tile-foreground",
-        next: "bg-tile text-tile-foreground shadow-[inset_0_-1.6cqw_0_var(--foreground)]",
+        open: "bg-tile text-tile-foreground data-active:shadow-[inset_0_-1.6cqw_0_var(--foreground)]",
+        // The thick edge moves to the box being typed in while the answer has focus.
+        next: "bg-tile text-tile-foreground shadow-[inset_0_-1.6cqw_0_var(--foreground)] group-data-focused/entry:not-data-active:shadow-none",
       },
     },
   },
