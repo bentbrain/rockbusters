@@ -1,19 +1,19 @@
-import * as React from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export function useMediaQuery(query: string) {
-  const subscribe = React.useCallback(
+  const subscribe = useCallback(
     (onStoreChange: () => void) => {
       const result = window.matchMedia(query);
       result.addEventListener("change", onStoreChange);
 
       return () => result.removeEventListener("change", onStoreChange);
     },
-    [query]
+    [query],
   );
 
-  const getSnapshot = React.useCallback(() => {
-    return window.matchMedia(query).matches;
-  }, [query]);
-
-  return React.useSyncExternalStore(subscribe, getSnapshot, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }

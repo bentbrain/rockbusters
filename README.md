@@ -10,10 +10,11 @@ Play it at [rockbusters.lol](https://rockbusters.lol).
 
 - A new Rockbusters clue each day, with a countdown to the next one
 - Tolerant answer matching and five guesses per round
-- Audio of each day's clue, and of the answer once the round ends
+- Audio of each day's clue, and of the answer once the round ends. Karl's mouth
+  moves only while he is the one talking
 - Shareable results without answer spoilers
 - Win and streak statistics, kept in the browser
-- Light and dark themes
+- Light and dark themes that follow the device's setting
 - Responsive, installable web app
 - Product analytics and feature flags through PostHog, plus Vercel Analytics
   and Speed Insights in production
@@ -22,6 +23,7 @@ Play it at [rockbusters.lol](https://rockbusters.lol).
 
 - Next.js 16 and React 19
 - TypeScript and Tailwind CSS
+- shadcn/ui components on UI SDK
 - Vitest for unit tests
 - Playwright for component and end-to-end tests
 - Vercel for hosting
@@ -70,7 +72,7 @@ when a required one is missing.
 ```sh
 pnpm lint                 # lint the codebase
 pnpm exec tsc --noEmit    # type-check
-pnpm knip                 # find unused files, exports and dependencies
+pnpm knip                 # find unused code and dependencies, and code only tests use
 pnpm test                 # run unit tests
 pnpm test:watch           # run unit tests in watch mode
 pnpm test:ct              # run component tests
@@ -94,7 +96,9 @@ for the required environment variables, so it needs no `.env.local`.
 - `app/`: routes, layout, metadata, the Open Graph image and API routes
 - `app/api/audio/`: proxies clue and answer audio from the audio storage
 - `app/api/cron/`: revalidates the home page for the new day
-- `components/ui/`: game and interface components
+- `components/ui/`: shadcn/ui components
+- `components/game/`: the round, Karl and the results
+- `components/site/`: header, help and statistics
 - `lib/`: question bank, game logic, configuration, analytics and audio helpers
 - `proxy.ts`: assigns each visitor an anonymous ID cookie for PostHog feature
   flags
@@ -106,12 +110,26 @@ for the required environment variables, so it needs no `.env.local`.
 The puzzle is selected from the question bank in `lib/questions.ts` using the
 number of days since the launch date in `lib/config.ts`. This keeps the daily
 answer deterministic without a database. A Vercel cron job (`vercel.json`)
-calls `/api/cron` at 00:00 UTC each day to revalidate the home page. Guesses,
-statistics and display preferences are stored in the browser. The current streak
+calls `/api/cron` at 00:00 UTC each day to revalidate the home page. Guesses
+and statistics are stored in the browser. The current streak
 counts wins on consecutive days, so a missed day resets it.
 
 The previous guesses list is controlled by the `previous-guesses` PostHog
 feature flag.
+
+## Karl's mouth
+
+`lib/mouth-tracks.json` stores how far Karl's mouth is open for every twentieth
+of a second of each clip. After adding or replacing clips, rebuild it with
+[uv](https://docs.astral.sh/uv/):
+
+```sh
+uv run scripts/mouth-tracks.py <working-folder>
+```
+
+The script downloads every clip and a voice model to the working folder. It
+learns Karl's voice from the question clips and leaves his mouth shut when
+anyone else is talking.
 
 ## Deployment
 

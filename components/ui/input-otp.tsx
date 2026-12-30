@@ -1,87 +1,44 @@
 "use client";
 
-import * as React from "react";
-import { OTPInput, OTPInputContext } from "input-otp";
-
 import { cn } from "@/lib/utils";
+import * as OTPInputPrimitive from "@ui-sdk/react/otp-input";
+import type { ComponentProps } from "react";
 
-const InputOTP = React.forwardRef<
-  React.ElementRef<typeof OTPInput>,
-  React.ComponentPropsWithoutRef<typeof OTPInput>
->(({ className, containerClassName, ...props }, ref) => (
-  <OTPInput
-    ref={ref}
-    containerClassName={cn(
-      "flex items-center gap-2 has-[:disabled]:opacity-50",
-      containerClassName
-    )}
-    className={cn("disabled:cursor-not-allowed", className)}
-    {...props}
-  />
-));
-InputOTP.displayName = "InputOTP";
-
-const InputOTPGroup = React.forwardRef<
-  React.ElementRef<"div">,
-  React.ComponentPropsWithoutRef<"div">
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex items-center", className)} {...props} />
-));
-InputOTPGroup.displayName = "InputOTPGroup";
-
-const InputOTPSlot = React.forwardRef<
-  React.ElementRef<"div">,
-  React.ComponentPropsWithoutRef<"div"> & { index: number }
->(({ index, className, ...props }, ref) => {
-  const inputOTPContext = React.useContext(OTPInputContext);
-  const { char, hasFakeCaret, isActive } = inputOTPContext.slots[index];
-
+export function InputOTP({
+  className,
+  ...props
+}: ComponentProps<typeof OTPInputPrimitive.OTPInput>) {
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "relative flex h-7 w-7 items-center justify-center border-y border-r border-input dark:border-slate-600 text-xs shadow-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md sm:h-9 sm:w-9 sm:text-sm",
-        isActive && "z-10 ring-1 ring-ring",
-        className
-      )}
+    <OTPInputPrimitive.OTPInput
+      className={cn("flex items-center gap-2", className)}
+      {...props}
+    />
+  );
+}
+
+export function InputOTPSlot({
+  className,
+  ...props
+}: ComponentProps<typeof OTPInputPrimitive.OTPInputSlot>) {
+  return (
+    <OTPInputPrimitive.OTPInputSlot
+      className={cn("relative grid place-items-center", className)}
       {...props}
     >
-      {char}
-      {hasFakeCaret && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
-        </div>
+      {(state) => (
+        <>
+          {state.char}
+          {state.active && state.char && (
+            <span
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-3 ring-ring ring-inset"
+              data-testid="selected-letter"
+            />
+          )}
+          {state.hasFakeCaret && (
+            <span className="pointer-events-none absolute h-1/2 w-0.5 animate-caret-blink bg-current" />
+          )}
+        </>
       )}
-    </div>
+    </OTPInputPrimitive.OTPInputSlot>
   );
-});
-InputOTPSlot.displayName = "InputOTPSlot";
-
-const DummyInputOTPSlot = React.forwardRef<
-  React.ElementRef<"div">,
-  React.ComponentPropsWithoutRef<"div"> & {
-    index: number;
-    children: React.ReactNode;
-  }
->(({ className, children, ...props }, ref) => {
-  return (
-    <div
-      ref={ref}
-      className={cn(
-        "relative flex h-7 w-7 items-center justify-center border-y border-r border-input dark:border-slate-600 text-xs shadow-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md sm:h-9 sm:w-9 sm:text-sm",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-});
-DummyInputOTPSlot.displayName = "DummyInputOTPSlot";
-
-export {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-  DummyInputOTPSlot,
-};
+}

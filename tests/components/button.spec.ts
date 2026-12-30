@@ -4,15 +4,14 @@ test("renders button content and forwards disabled state", async ({ mount }) => 
   const component = await mount("components/ui/button/Disabled");
   const button = component.getByRole("button");
 
-  await expect(button).toHaveText("Submit");
+  await expect(button).toHaveText("Guess");
   await expect(button).toBeDisabled();
-  await expect(button).toHaveClass(/inline-flex/);
 });
 
-test("applies the destructive variant classes", async ({ mount }) => {
-  const component = await mount("components/ui/button/Destructive");
+test("shows an outlined button in the page's text colour", async ({ mount }) => {
+  const component = await mount("components/ui/button/Outline");
   const button = component.getByRole("button");
 
-  await expect(button).toHaveText("Reset");
-  await expect(button).toHaveClass(/bg-destructive/);
+  await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(button).toHaveCSS("border-color", "rgb(11, 11, 11)");
 });

@@ -1,4 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["components/**/*.story.tsx", "playwright/gallery/main.tsx"]
+  "entry": [
+    "components/**/*.story.tsx",
+    "playwright/gallery/main.tsx"
+  ],
+  "ignoreExportsUsedInFile": true
 }

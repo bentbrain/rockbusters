@@ -27,6 +27,15 @@ export function createInitialGuess(answer: string): Guess {
   };
 }
 
+/** Combines the letters already found with the ones typed into the gaps. */
+export function fillGuess(answerProgress: string, typedLetters: string) {
+  let typedIndex = 0;
+
+  return answerProgress
+    .replaceAll(" ", "")
+    .replace(/#/g, () => typedLetters.charAt(typedIndex++));
+}
+
 export function processGuess({
   guess,
   answer,

@@ -1,28 +1,18 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as ProgressPrimitive from "@radix-ui/react-progress"
+import { cn } from "@/lib/utils";
+import * as ProgressPrimitive from "@ui-sdk/react/progress";
+import type { ComponentProps } from "react";
 
-import { cn } from "@/lib/utils"
-
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root
-    ref={ref}
-    className={cn(
-      "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
-      className
-    )}
-    {...props}
-  >
-    <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-all"
-      style={{ transform: `translateX(-${100 - (value ?? 0)}%)` }}
-    />
-  </ProgressPrimitive.Root>
-))
-Progress.displayName = ProgressPrimitive.Root.displayName
-
-export { Progress }
+export function Progress({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof ProgressPrimitive.Progress>, "children">) {
+  return (
+    <ProgressPrimitive.Progress className={cn("flex", className)} {...props}>
+      <ProgressPrimitive.ProgressTrack className="h-4 w-full overflow-hidden rounded-full bg-muted">
+        <ProgressPrimitive.ProgressIndicator className="h-full rounded-full bg-popover-foreground transition-all" />
+      </ProgressPrimitive.ProgressTrack>
+    </ProgressPrimitive.Progress>
+  );
+}

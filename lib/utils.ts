@@ -1,16 +1,9 @@
-import { clsx } from "clsx";
-import type { ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { questions } from "./questions";
 import { startingDate } from "./config";
 import type { Guess } from "@/lib/guess";
 import type { Stats } from "@/hooks/use-statistics";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
-export const REGEXP_ALL_CHARACTERS = "^[^\\s]+$";
+export { cn } from "cn";
 
 export function ConcealAnswer(answer: string) {
   const maskedAnswer = answer.replace(
@@ -106,32 +99,6 @@ export function getCurrentItem() {
   };
 }
 
-function GetServerTime() {
-  return { serverTime: new Date() };
-}
-
-export function calculateTimeLeft(startTime: string) {
-  const { serverTime } = GetServerTime();
-  const nextClueDate = new Date(startTime);
-  nextClueDate.setUTCHours(24, 0, 0, 0); // Set to midnight UTC
-  if (
-    serverTime.getUTCHours() === 0 &&
-    serverTime.getUTCMinutes() === 0 &&
-    serverTime.getUTCSeconds() === 0
-  ) {
-    nextClueDate.setDate(nextClueDate.getDate() + 1); // Move to the next day if it's exactly midnight
-  }
-  const timeLeft = nextClueDate.getTime() - serverTime.getTime();
-  const hours = Math.floor((timeLeft / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((timeLeft / (1000 * 60)) % 60);
-  const seconds = Math.floor((timeLeft / 1000) % 60);
-  return {
-    hours,
-    minutes,
-    seconds,
-  };
-}
-
 export function CalculatePercentage(total: number, partial: number) {
   if (total === 0 && partial === 0) return 0;
   return (100 * partial) / total;
@@ -149,16 +116,4 @@ export function CalculateGuesses(state: Guess[], guesses: Stats["guesses"]) {
   }
 
   return updatedGuesses;
-}
-
-export function TransformOldStats(score: number) {
-  const newFormat: Record<number, string> = {
-    5: "💔💔💔💔💚",
-    4: "💔💔💔💚💚",
-    3: "💔💔💚💚💚",
-    2: "💔💚💚💚💚",
-    1: "💚💚💚💚💚",
-    0: "💔💔💔💔💔",
-  };
-  return newFormat[score];
 }
