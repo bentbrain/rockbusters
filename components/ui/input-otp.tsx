@@ -10,7 +10,12 @@ export function InputOTP({
 }: ComponentProps<typeof OTPInputPrimitive.OTPInput>) {
   return (
     <OTPInputPrimitive.OTPInput
-      className={cn("flex items-center gap-2", className)}
+      // iOS paints its own selection highlight over the page. Squashing the hidden
+      // text to no width and nudging it out of the input leaves nothing to paint.
+      className={cn(
+        "flex items-center gap-2 **:data-[slot=otp-input-control]:-indent-px **:data-[slot=otp-input-control]:tracking-[-0.6em]!",
+        className,
+      )}
       {...props}
     />
   );
@@ -28,12 +33,6 @@ export function InputOTPSlot({
       {(state) => (
         <>
           {state.char}
-          {state.active && state.char && (
-            <span
-              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-3 ring-ring ring-inset"
-              data-testid="selected-letter"
-            />
-          )}
           {state.hasFakeCaret && (
             <span className="pointer-events-none absolute h-1/2 w-0.5 animate-caret-blink bg-current" />
           )}

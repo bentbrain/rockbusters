@@ -53,14 +53,16 @@ test("focuses the boxes while letters are missing", async ({ page }) => {
   await expect(page.getByTestId("guess-hearts")).toContainText("5 left");
 });
 
-test("marks the typed letter being edited", async ({ page }) => {
+test("marks only the box being typed in", async ({ page }) => {
   await openFreshGame(page);
 
-  const selectedLetter = page.getByTestId("selected-letter");
+  const boxes = page.locator('[data-slot="otp-input-slot"]');
   await getAnswerInput(page).pressSequentially("zz");
-  await expect(selectedLetter).toBeHidden();
+  await expect(boxes.nth(1)).not.toHaveCSS("box-shadow", /inset/);
+  await expect(boxes.nth(2)).toHaveCSS("box-shadow", /inset/);
   await getAnswerInput(page).press("ArrowLeft");
-  await expect(selectedLetter).toBeVisible();
+  await expect(boxes.nth(1)).toHaveCSS("box-shadow", /inset/);
+  await expect(boxes.nth(2)).not.toHaveCSS("box-shadow", /inset/);
 });
 
 test("keeps the controls still from the first guess to the last", async ({

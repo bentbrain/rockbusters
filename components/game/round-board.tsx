@@ -173,7 +173,7 @@ export function RoundBoard({
           <InputOTP
             aria-label={`Your guess, ${openCount} missing letters`}
             autoComplete="off"
-            className="block w-fit cursor-text"
+            className="group/entry block w-fit cursor-text"
             controller={entry.controller}
             inputMode="text"
             maxLength={openCount}
