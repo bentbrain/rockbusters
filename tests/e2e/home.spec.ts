@@ -1,47 +1,154 @@
+import { ConcealAnswer, getCurrentItem } from "@/lib/utils";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-test("renders the daily Rockbusters game", async ({ page }) => {
+async function openFreshGame(page: Page) {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await expect(page.locator("form[aria-busy=false]")).toBeVisible();
+}
+
+/** How far the page can scroll in each direction. */
+function getScrollRoom(page: Page) {
+  return page.evaluate(() => ({
+    x: document.documentElement.scrollWidth - window.innerWidth,
+    y: document.documentElement.scrollHeight - window.innerHeight,
+  }));
+}
+
+function getAnswerInput(page: Page) {
+  return page.getByRole("textbox", { name: "Your guess" });
+}
+
+async function submitWrongGuess(page: Page) {
+  const answerInput = getAnswerInput(page);
+  const missingLetters = await answerInput.getAttribute("maxlength");
+  await answerInput.fill("z".repeat(Number(missingLetters)));
+  await page.getByRole("button", { exact: true, name: "Guess" }).click();
+}
+
+test("renders the daily Rockbusters game", async ({ page }) => {
+  await openFreshGame(page);
 
   await expect(
-    page.getByRole("heading", { name: "Rockbusters" })
+    page.getByRole("heading", { name: "Rockbusters" }),
   ).toBeVisible();
-  await expect(page.getByText(/^#\d+:/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Submit" })).toBeDisabled();
+  await expect(page.getByText(/^#\d+$/)).toBeVisible();
+  await expect(page.getByTestId("guess-hearts")).toContainText("5 left");
+  await expect(page.getByTestId("karl")).toBeVisible();
+
+  await page.getByRole("button", { name: "How to play" }).click();
   await expect(
-    page.getByRole("link", { name: "View on GitHub" })
+    page.getByRole("link", { name: "View on GitHub" }),
   ).toHaveAttribute("href", "https://github.com/bentbrain/rockbusters");
 });
 
-test("submits a guess without leaving the page", async ({ page }) => {
-  await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
+test("focuses the boxes while letters are missing", async ({ page }) => {
+  await openFreshGame(page);
 
-  const answerInput = page.locator('input[name="answer"]');
-  const submitButton = page.getByRole("button", { name: "Submit" });
-  const maxLength = await answerInput.getAttribute("maxlength");
+  await expect(getAnswerInput(page)).not.toBeFocused();
+  await page.getByRole("button", { name: "to go" }).click();
+  await expect(getAnswerInput(page)).toBeFocused();
+  await expect(page.getByTestId("guess-hearts")).toContainText("5 left");
+});
 
-  if (maxLength === null) {
-    throw new Error("Expected answer input to define a maxlength");
+test("keeps the controls still from the first guess to the last", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await openFreshGame(page);
+
+  const hearts = page.getByTestId("guess-hearts");
+  const start = await hearts.boundingBox();
+
+  for (const guessesLeft of [4, 3, 2, 1]) {
+    await submitWrongGuess(page);
+    await expect(hearts).toContainText(`${guessesLeft} left`);
+    await expect(getAnswerInput(page)).toHaveValue("");
+    await expect(page.getByRole("list", { name: "Wrong guesses" })).toBeVisible();
+    expect((await hearts.boundingBox())?.y).toBe(start?.y);
   }
 
-  await answerInput.fill("z".repeat(Number(maxLength)));
-  await expect(submitButton).toBeEnabled();
-
-  await submitButton.click();
-
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("💔💚💚💚💚")).toBeVisible();
-  await expect(page.getByTestId("previous-guesses")).toBeVisible();
-  await expect(answerInput).toHaveValue("");
-  await expect(submitButton).toBeDisabled();
-
   await page.reload();
+  await expect(hearts).toContainText("1 left");
 
-  await expect(page.getByText("💔💚💚💚💚")).toBeVisible();
+  await submitWrongGuess(page);
+  await expect(page.getByRole("button", { name: "Copy result" })).toBeVisible();
+  await expect(page.getByText(/^Next clue in/)).toBeVisible();
+  expect((await hearts.boundingBox())?.y).toBe(start?.y);
+});
+
+test("fits a win on the narrowest phones", async ({ page }) => {
+  await page.setViewportSize({ height: 568, width: 320 });
+  await openFreshGame(page);
+  await submitWrongGuess(page);
+  await expect(page.getByTestId("guess-hearts")).toContainText("4 left");
+
+  const { answer } = getCurrentItem().hint;
+  const concealedAnswer = ConcealAnswer(answer);
+  const missingLetters = [...answer].filter(
+    (_, index) => concealedAnswer[index] === "#",
+  );
+  await getAnswerInput(page).fill(missingLetters.join(""));
+  await page.getByRole("button", { exact: true, name: "Guess" }).click();
+
+  await expect(page.getByTestId("guess-hearts")).toContainText("Got it in 2");
+  await expect(page.getByRole("button", { name: "Hear answer" })).toBeVisible();
+  expect(await getScrollRoom(page)).toEqual({ x: 0, y: 0 });
+});
+
+test("shows Karl's eyes on a phone", async ({ page }) => {
+  // The space Chrome leaves for a page on a recent iPhone Pro.
+  await page.setViewportSize({ height: 690, width: 402 });
+  await openFreshGame(page);
+
+  const head = await page.getByTestId("karl-position").boundingBox();
+  if (!head) throw new Error("Expected Karl to be on the page");
+  const eyesBottom = head.y + head.height * 0.55;
+  const button = await page.getByRole("button", { name: "to go" }).boundingBox();
+
+  expect(eyesBottom).toBeLessThan(690);
+  expect(head.y).toBeGreaterThan((button?.y ?? 0) + (button?.height ?? 0));
+});
+
+test("fits a phone on its side and puts Karl back when it turns", async ({
+  page,
+}) => {
+  const portrait = { height: 690, width: 402 };
+  // The space Chrome leaves for a page on the same phone in landscape.
+  const landscape = { height: 341, width: 743 };
+  await page.setViewportSize(portrait);
+  await openFreshGame(page);
+  const karl = page.getByTestId("karl-position");
+  const start = await karl.boundingBox();
+  expect(await getScrollRoom(page)).toEqual({ x: 0, y: 0 });
+
+  await page.setViewportSize(landscape);
+  expect(await getScrollRoom(page)).toEqual({ x: 0, y: 0 });
+  await expect(page.getByTestId("round-board")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "to go" })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(karl).toBeInViewport({ ratio: 0.4 });
+
+  await page.setViewportSize(portrait);
+  expect(await karl.boundingBox()).toEqual(start);
+});
+
+test("moves Karl's mouth while he talks", async ({ page }) => {
+  await openFreshGame(page);
+
+  const mouth = page.getByTestId("mouth");
+  const closed = await mouth.getAttribute("d");
+  await page.getByRole("button", { name: "Hear it" }).click();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect(mouth).not.toHaveAttribute("d", closed ?? "");
+
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Hear it" })).toBeVisible();
+  await expect(mouth).toHaveAttribute("d", closed ?? "");
 });
 
 test("repairs streaks saved by earlier versions", async ({ page }) => {
@@ -67,6 +174,6 @@ test("repairs streaks saved by earlier versions", async ({ page }) => {
 
   const repaired = await savedStats();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Submit" })).toBeVisible();
+  await expect(page.locator("form[aria-busy=false]")).toBeVisible();
   expect(await savedStats()).toBe(repaired);
 });

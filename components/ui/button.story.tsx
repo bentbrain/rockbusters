@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
 
-export const Disabled = () => <Button disabled>Submit</Button>;
+export const Disabled = () => <Button disabled>Guess</Button>;
 
-export const Destructive = () => <Button variant="destructive">Reset</Button>;
+export const Outline = () => <Button variant="outline">4 letters to go</Button>;

@@ -1,6 +1,6 @@
 import { maxGuesses } from "@/lib/config";
 import { ConcealAnswer } from "@/lib/utils";
-import { createInitialGuess, processGuess } from "./guess";
+import { createInitialGuess, fillGuess, processGuess } from "./guess";
 
 describe("guess processing", () => {
   test("creates the initial guess state", () => {
@@ -11,6 +11,11 @@ describe("guess processing", () => {
       progress: "💚💚💚💚💚",
       submittedAnswer: "",
     });
+  });
+
+  test("fills the gaps in the answer with typed letters", () => {
+    expect(fillGuess("hel## w#r##", "loold")).toBe("helloworld");
+    expect(fillGuess("h#### w####", "$&zz")).toBe("h$&zzw");
   });
 
   test("marks a correct answer and advances the guess count", () => {

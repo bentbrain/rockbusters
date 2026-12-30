@@ -1,15 +1,19 @@
+import { Game } from "@/components/game/game";
+import { getTimeLeft } from "@/lib/countdown";
 import { rockbustersDistinctIdCookie } from "@/lib/feature-flags";
+import { getMouthTracks } from "@/lib/mouth-tracks";
 import { isPreviousGuessesEnabled } from "@/lib/posthog";
 import { getQuestionAudio } from "@/lib/rockbusters-audio";
+import { getRoundLayout } from "@/lib/round-layout";
 import {
   getAbsoluteUrl,
+  getKarlImagePath,
   siteDescription,
   siteName,
   siteTitle,
 } from "@/lib/seo";
 import { ConcealAnswer, getCurrentItem } from "@/lib/utils";
 import { cookies } from "next/headers";
-import Guesser from "../components/ui/guesser";
 
 export const dynamic = "auto";
 
@@ -20,6 +24,7 @@ export default async function Home() {
     cookieStore.get(rockbustersDistinctIdCookie)?.value ?? "rockbusters";
   const showPreviousGuesses = await isPreviousGuessesEnabled(distinctId);
   const questionAudio = getQuestionAudio(questionIndex);
+  const serverTime = new Date().toUTCString();
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -37,26 +42,26 @@ export default async function Home() {
   };
 
   return (
-    <main className="px-2 md:px-6">
+    <main className="grid flex-1 lg:content-center lg:pb-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
         }}
       />
-      <div className="max-w-screen-sm w-full grid place-items-center gap-2 text-center mx-auto">
-        <div className="">
-          <Guesser
-            key={`guesser-${dayID}`}
-            id={dayID}
-            hint={hint.hint}
-            answer={ConcealAnswer(hint.answer)}
-            showPreviousGuesses={showPreviousGuesses}
-            targetAnswer={hint.answer}
-            questionAudio={questionAudio}
-          />
-        </div>
-      </div>
+      <Game
+        key={dayID}
+        answer={hint.answer}
+        concealedAnswer={ConcealAnswer(hint.answer)}
+        countdown={{ initialTimeLeft: getTimeLeft(serverTime), serverTime }}
+        dayId={dayID}
+        hint={hint.hint}
+        karlImagePath={getKarlImagePath(hint.hint)}
+        layout={getRoundLayout(hint.hint, hint.answer)}
+        mouthTracks={getMouthTracks(questionIndex)}
+        questionAudioUrl={questionAudio?.questionUrl}
+        showPreviousGuesses={showPreviousGuesses}
+      />
     </main>
   );
 }

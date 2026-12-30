@@ -1,100 +1,49 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Drawer as DrawerPrimitive } from "vaul"
+import { cn } from "@/lib/utils";
+import * as DrawerPrimitive from "@ui-sdk/react/drawer";
+import type { ComponentProps, ReactNode } from "react";
 
-import { cn } from "@/lib/utils"
+export const Drawer = DrawerPrimitive.Drawer;
+export const DrawerTrigger = DrawerPrimitive.DrawerTrigger;
 
-const Drawer = ({
-  shouldScaleBackground = true,
+export function DrawerContent({
+  className,
+  children,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  <DrawerPrimitive.Root
-    shouldScaleBackground={shouldScaleBackground}
-    {...props}
-  />
-)
-Drawer.displayName = "Drawer"
+}: Omit<ComponentProps<typeof DrawerPrimitive.DrawerContent>, "children"> & {
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      <DrawerPrimitive.DrawerBackdrop className="fixed inset-0 z-40 bg-black/50" />
+      <DrawerPrimitive.DrawerContent
+        className={cn(
+          "flex max-h-[calc(100dvh-3rem)] min-h-0 w-full flex-col rounded-t-3xl bg-popover text-popover-foreground outline-none",
+          className,
+        )}
+        {...props}
+      >
+        <DrawerPrimitive.DrawerHandle
+          aria-label="Drag down to close"
+          className="flex h-6 shrink-0 cursor-grab items-end justify-center after:h-1.5 after:w-12 after:rounded-full after:bg-popover-foreground/30 active:cursor-grabbing"
+        />
+        <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto overscroll-contain p-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
+      </DrawerPrimitive.DrawerContent>
+    </>
+  );
+}
 
-const DrawerTrigger = DrawerPrimitive.Trigger
-
-const DrawerPortal = DrawerPrimitive.Portal
-
-const DrawerOverlay = React.forwardRef<
-  React.ElementRef<typeof DrawerPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DrawerPrimitive.Overlay
-    ref={ref}
-    className={cn("fixed inset-0 z-50 bg-black/80", className)}
-    {...props}
-  />
-))
-DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
-
-const DrawerContent = React.forwardRef<
-  React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DrawerPortal>
-    <DrawerOverlay />
-    <DrawerPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
-        className
-      )}
+export function DrawerTitle({
+  className,
+  ...props
+}: ComponentProps<typeof DrawerPrimitive.DrawerTitle>) {
+  return (
+    <DrawerPrimitive.DrawerTitle
+      className={cn("text-2xl leading-none font-black", className)}
       {...props}
-    >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
-      {children}
-    </DrawerPrimitive.Content>
-  </DrawerPortal>
-))
-DrawerContent.displayName = "DrawerContent"
-
-const DrawerHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn("grid gap-1.5 p-4 text-center sm:text-left", className)}
-    {...props}
-  />
-)
-DrawerHeader.displayName = "DrawerHeader"
-
-const DrawerFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-    {...props}
-  />
-)
-DrawerFooter.displayName = "DrawerFooter"
-
-const DrawerTitle = React.forwardRef<
-  React.ElementRef<typeof DrawerPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DrawerPrimitive.Title
-    ref={ref}
-    className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-))
-DrawerTitle.displayName = DrawerPrimitive.Title.displayName
-
-export {
-  Drawer,
-  DrawerTrigger,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
+    />
+  );
 }

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import gabaritoUrl from "@/app/fonts/gabarito-latin.woff2?url";
 import "@/app/globals.css";
 import type { ComponentType } from "react";
 import { StrictMode } from "react";
@@ -52,7 +53,15 @@ if (rootElement === null) {
 
 let root: Root | undefined;
 
+// The app loads this font through next/font, which isn't available here.
+const gabarito = new FontFace("Gabarito", `url(${gabaritoUrl})`, {
+  weight: "400 900",
+});
+document.fonts.add(gabarito);
+document.documentElement.style.setProperty("--font-gabarito", "Gabarito");
+
 window.mount = async ({ props, story }) => {
+  await gabarito.load();
   const Story = await resolveStory(story);
 
   if (Story === undefined) {

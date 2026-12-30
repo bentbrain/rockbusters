@@ -7,10 +7,8 @@ import {
   replaceCharAt,
   getDayCount,
   getCurrentItem,
-  calculateTimeLeft,
   CalculatePercentage,
   CalculateGuesses,
-  TransformOldStats,
 } from "./utils";
 
 vi.mock("./questions", () => ({
@@ -81,24 +79,6 @@ describe("Utility Functions", () => {
     expect(result.hint).toBe("question2");
     expect(result.dayID).toBe(526);
   });
-  test("calculateTimeLeft returns time until the next UTC midnight", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2024-06-11T21:30:15.000Z"));
-    expect(calculateTimeLeft("2024-06-11T08:00:00.000Z")).toEqual({
-      hours: 2,
-      minutes: 29,
-      seconds: 45,
-    });
-  });
-  test("calculateTimeLeft returns zero at exact UTC midnight", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2024-06-12T00:00:00.000Z"));
-    expect(calculateTimeLeft("2024-06-11T08:00:00.000Z")).toEqual({
-      hours: 0,
-      minutes: 0,
-      seconds: 0,
-    });
-  });
   test("CalculatePercentage calculates the percentage correctly", () => {
     expect(CalculatePercentage(100, 50)).toBe(50);
     expect(CalculatePercentage(0, 0)).toBe(0);
@@ -151,10 +131,5 @@ describe("Utility Functions", () => {
     ];
     const guesses = { "0": 2, "1": 1 };
     expect(CalculateGuesses(state, guesses)).toEqual({ "0": 3, "1": 1 });
-  });
-  test("TransformOldStats converts legacy scores into share strings", () => {
-    expect(TransformOldStats(5)).toBe("💔💔💔💔💚");
-    expect(TransformOldStats(1)).toBe("💚💚💚💚💚");
-    expect(TransformOldStats(0)).toBe("💔💔💔💔💔");
   });
 });
