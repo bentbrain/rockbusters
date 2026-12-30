@@ -18,13 +18,15 @@ import { cookies } from "next/headers";
 export const dynamic = "auto";
 
 export default async function Home() {
+  // Read before anything slow, so a request that runs past midnight counts down
+  // to the end of the day its clue belongs to.
+  const serverTime = new Date().toUTCString();
   const { hint, dayID, questionIndex } = getCurrentItem();
   const cookieStore = await cookies();
   const distinctId =
     cookieStore.get(rockbustersDistinctIdCookie)?.value ?? "rockbusters";
   const showPreviousGuesses = await isPreviousGuessesEnabled(distinctId);
   const questionAudio = getQuestionAudio(questionIndex);
-  const serverTime = new Date().toUTCString();
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",

@@ -53,6 +53,16 @@ test("focuses the boxes while letters are missing", async ({ page }) => {
   await expect(page.getByTestId("guess-hearts")).toContainText("5 left");
 });
 
+test("marks the typed letter being edited", async ({ page }) => {
+  await openFreshGame(page);
+
+  const selectedLetter = page.getByTestId("selected-letter");
+  await getAnswerInput(page).pressSequentially("zz");
+  await expect(selectedLetter).toBeHidden();
+  await getAnswerInput(page).press("ArrowLeft");
+  await expect(selectedLetter).toBeVisible();
+});
+
 test("keeps the controls still from the first guess to the last", async ({
   page,
 }) => {

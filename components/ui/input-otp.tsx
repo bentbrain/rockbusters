@@ -28,6 +28,12 @@ export function InputOTPSlot({
       {(state) => (
         <>
           {state.char}
+          {state.active && state.char && (
+            <span
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-3 ring-ring ring-inset"
+              data-testid="selected-letter"
+            />
+          )}
           {state.hasFakeCaret && (
             <span className="pointer-events-none absolute h-1/2 w-0.5 animate-caret-blink bg-current" />
           )}
