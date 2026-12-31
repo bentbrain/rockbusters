@@ -44,6 +44,13 @@ test("renders the daily Rockbusters game", async ({ page }) => {
   ).toHaveAttribute("href", "https://github.com/bentbrain/rockbusters");
 });
 
+test("renders the share card", async ({ request }) => {
+  const response = await request.get("/og");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
+});
+
 test("focuses the boxes while letters are missing", async ({ page }) => {
   await openFreshGame(page);
 

@@ -7,12 +7,13 @@ import {
 import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
 import {
   clueGap,
+  getTileRows,
   roundHeight,
   rowGap,
   tileGap,
   wordGap,
 } from "@/lib/round-layout";
-import type { RoundLayout } from "@/lib/round-layout";
+import type { RoundLayout, Tile } from "@/lib/round-layout";
 import type { createOTPInputController } from "@ui-sdk/react/otp-input";
 import type { ReactNode } from "react";
 
@@ -32,36 +33,6 @@ interface Props {
   layout: RoundLayout;
   /** The answer with a # for every letter the player hasn't found. */
   progress: string;
-}
-
-interface Tile {
-  letter: string;
-  openIndex: number | null;
-}
-
-function getTileRows(
-  answer: string,
-  progress: string,
-  wordsPerRow: number[],
-): Tile[][][] {
-  const progressWords = progress.split(" ");
-  let openCount = 0;
-  const words = answer.split(" ").map((word, wordIndex) =>
-    word.split("").map((letter, letterIndex) => ({
-      letter,
-      openIndex:
-        progressWords[wordIndex]?.charAt(letterIndex) === "#"
-          ? openCount++
-          : null,
-    })),
-  );
-  let firstWord = 0;
-
-  return wordsPerRow.map((count) => {
-    const row = words.slice(firstWord, firstWord + count);
-    firstWord += count;
-    return row;
-  });
 }
 
 function TileRows({
