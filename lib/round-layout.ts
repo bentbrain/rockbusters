@@ -122,3 +122,34 @@ export function getRoundLayout(clue: string, answer: string): RoundLayout {
 
   return best.layout;
 }
+
+export interface Tile {
+  letter: string;
+  openIndex: number | null;
+}
+
+/** Splits an answer into rows of words. `openIndex` counts the letters still to find. */
+export function getTileRows(
+  answer: string,
+  progress: string,
+  wordsPerRow: number[],
+): Tile[][][] {
+  const progressWords = progress.split(" ");
+  let openCount = 0;
+  const words = answer.split(" ").map((word, wordIndex) =>
+    word.split("").map((letter, letterIndex) => ({
+      letter,
+      openIndex:
+        progressWords[wordIndex]?.charAt(letterIndex) === "#"
+          ? openCount++
+          : null,
+    })),
+  );
+  let firstWord = 0;
+
+  return wordsPerRow.map((count) => {
+    const row = words.slice(firstWord, firstWord + count);
+    firstWord += count;
+    return row;
+  });
+}
